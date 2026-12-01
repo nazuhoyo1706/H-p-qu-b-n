@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mở hộp bí mật</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#e8f4ff,#f5eaff);color:#26324b;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}.game{width:min(850px,100%);background:#fff;border-radius:24px;padding:clamp(18px,4vw,36px);box-shadow:0 15px 45px #4b5b841f;text-align:center}h1{margin:0 0 8px;color:#6544c7;font-size:clamp(27px,5vw,42px)}.subtitle{margin:0 0 22px;color:#64708a}.scorebar{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}.score{background:#f0ebff;padding:10px 18px;border-radius:999px;font-weight:bold;color:#5a3db4}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:bold;cursor:pointer;font-size:16px}.reset{background:#eef1f7;color:#46536d}.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.box{min-height:120px;border:0;border-radius:18px;background:linear-gradient(145deg,#7d61e8,#573cc2);color:white;font-size:42px;font-weight:bold;cursor:pointer;box-shadow:0 7px 0 #412b9c;transition:.15s}.box:hover:not(:disabled){transform:translateY(-3px)}.box:disabled{cursor:default;background:#dce3f0;color:#68758d;box-shadow:0 5px 0 #c4cede}.box.done:disabled{background:#c9f1df;color:#287653;box-shadow:0 5px 0 #9bd8ba}.question{display:none;margin-top:22px;background:#f8f6ff;border:2px solid #e5dcff;border-radius:18px;padding:22px}.question.show{display:block}.qtitle{font-size:22px;font-weight:bold;margin:0 0 14px}.answer{display:none;margin:14px auto 0;font-size:18px;color:#25744d;font-weight:bold}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}.showanswer{background:#6544c7;color:#fff}.correct{background:#20a36b;color:#fff}.wrong{background:#f0f1f5;color:#47536b}.hint{margin-top:20px;color:#77829a;font-size:13px}@media(max-width:520px){.box{min-height:90px;font-size:34px}.boxes{gap:10px}.qtitle{font-size:19px}}
+</style></head>
+<body><main class="game"><h1>🎁 MỞ HỘP BÍ MẬT</h1><p class="subtitle">Chọn một chiếc hộp và khám phá câu hỏi bất ngờ!</p>
+<div class="scorebar"><div class="score">⭐ Điểm: <span id="score">0</span></div><button class="btn reset" onclick="resetGame()">↻ Chơi lại</button></div>
+<div class="boxes" id="boxes"></div>
+<section class="question" id="question"><p class="qtitle" id="qtext"></p><button class="btn showanswer" id="showbtn" onclick="showAnswer()">👀 Hiện đáp án</button><p class="answer" id="answer"></p><div class="actions" id="scoreactions" style="display:none"><button class="btn correct" onclick="award(true)">✓ Trả lời đúng (+10)</button><button class="btn wrong" onclick="award(false)">↻ Chuyển lượt</button></div></section>
+<p class="hint">Chơi theo đội: trả lời đúng được 10 điểm. Người quản trò bấm nút chấm điểm.</p></main>
+<script>
+const questions=[
+{q:'Thủ đô của Việt Nam là thành phố nào?',a:'Hà Nội.'},
+{q:'Một tuần có bao nhiêu ngày?',a:'7 ngày.'},
+{q:'Hành tinh nào được gọi là hành tinh đỏ?',a:'Sao Hỏa.'},
+{q:'Cơ quan nào giúp chúng ta hô hấp?',a:'Phổi.'},
+{q:'2 + 8 × 2 bằng bao nhiêu?',a:'18 (thực hiện phép nhân trước).'},
+{q:'Ngày Quốc tế Thiếu nhi là ngày nào?',a:'Ngày 1 tháng 6.'}
+];
+let order=[],opened=new Set(),score=0,current=-1,answered=false;
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+function build(){const area=document.getElementById('boxes');area.innerHTML='';order=shuffle([...questions]);opened.clear();current=-1;answered=false;document.getElementById('question').classList.remove('show');order.forEach((_,i)=>{const b=document.createElement('button');b.className='box';b.textContent='?';b.setAttribute('aria-label','Mở hộp '+(i+1));b.onclick=()=>openBox(i);area.appendChild(b)})}
+function openBox(i){if(opened.has(i))return;current=i;answered=false;document.getElementById('qtext').textContent='Hộp số '+(i+1)+': '+order[i].q;document.getElementById('answer').textContent='Đáp án: '+order[i].a;document.getElementById('answer').style.display='none';document.getElementById('showbtn').style.display='inline-block';document.getElementById('scoreactions').style.display='none';document.getElementById('question').classList.add('show')}
+function showAnswer(){document.getElementById('answer').style.display='block';document.getElementById('showbtn').style.display='none';document.getElementById('scoreactions').style.display='flex'}
+function award(correct){if(current<0||opened.has(current))return;opened.add(current);if(correct)score+=10;document.getElementById('score').textContent=score;const b=document.querySelectorAll('.box')[current];b.textContent=correct?'✓':'×';b.disabled=true;b.classList.add('done');document.getElementById('question').classList.remove('show');if(opened.size===questions.length){document.getElementById('qtext').textContent='🎉 Kết thúc! Tổng điểm: '+score;document.getElementById('answer').style.display='none';document.getElementById('showbtn').style.display='none';document.getElementById('scoreactions').style.display='none';document.getElementById('question').classList.add('show')}}
+function resetGame(){score=0;document.getElementById('score').textContent=score;build()}
+build();
+</script></body></html>
